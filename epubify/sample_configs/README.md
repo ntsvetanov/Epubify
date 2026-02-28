@@ -4,7 +4,7 @@ All configs will have 2 main top-level keys with mandatory sub-keys as follows:
 ```json
 {
     "from": {
-        "system": "pocket|txt|url"
+        "system": "instapaper|wallabag|txt|url"
     },
     "to": {
         "mode": "local|remote",
@@ -13,17 +13,17 @@ All configs will have 2 main top-level keys with mandatory sub-keys as follows:
 }
 ```
 
-If there are multiple articles the user would like to convert, a key, called `articles` must be present:
+If there are multiple articles the user would like to convert, a key, called `articles` must be present (required for `url` and `txt` systems):
 ```json
 {
     "from": {
-        "system": "pocket|txt|url"
+        "system": "txt|url"
     },
     "to": {
         "mode": "local|remote",
         "system": "dropbox|{more_coming_soon}"
     },
-    "articles": {}
+    "articles": []
 }
 ```
 
@@ -33,13 +33,13 @@ Following, we have the system to system specific keys.
 
 __MANDATORY KEYS__: every dot means one level deeper
 
-- `from`.`system` - always required in order for Epubify to process the data
+- `from`.`system` - always required in order for Epubify to process the data. Supported values: `instapaper`, `wallabag`, `url`, `txt`.
 - `to`.`mode` - this is a mandatory key in order for the application to decide how to do the processing of the book.
 This is also because if you have dropbox synced locally on your computer, you may still say local and have the application
 saved to a path that leads to your local dropbox synced folder where your eBook reader is syncing from.
 For example I have the following path: `/home/{user_id}/dropbox/apps/Dropbox PocketBook/articles/` location.
 In this case, my mode will be set to "local" and `to`.`system` will be completely skipped from the config.
-See `pocket_to_local.json` config.
+See `urls_to_local.json` config.
 
 __OPTIONAL KEYS__: every dot means one level deeper
 - `to`.`filePath` can be added if you wish to save the epub files to a location,
@@ -77,12 +77,72 @@ Click "Create app":
 
 --------
 
+## Instapaper
+
+[Instapaper](https://www.instapaper.com) is a read-later service and the recommended replacement for Pocket. Apply for a free API key at https://www.instapaper.com/api/apply.
+
+__MANDATORY KEYS__ inside `from`:
+- `consumer_key` — your Instapaper API consumer key
+- `consumer_secret` — your Instapaper API consumer secret
+- `username` — your Instapaper account email
+- `password` — your Instapaper account password
+
+```json
+{
+    "from": {
+        "system": "instapaper",
+        "consumer_key": "YOUR_CONSUMER_KEY",
+        "consumer_secret": "YOUR_CONSUMER_SECRET",
+        "username": "your@email.com",
+        "password": "your_password"
+    },
+    "to": {
+        "mode": "local"
+    }
+}
+```
+
+--------
+
+## Wallabag
+
+[Wallabag](https://wallabag.org) is a self-hosted, open-source read-later application. Create API client credentials inside your Wallabag instance under **Developer settings**.
+
+__MANDATORY KEYS__ inside `from`:
+- `instance_url` — URL of your Wallabag instance (e.g. `https://app.wallabag.it`)
+- `client_id` — OAuth2 client ID from Developer settings
+- `client_secret` — OAuth2 client secret from Developer settings
+- `username` — your Wallabag username
+- `password` — your Wallabag password
+
+```json
+{
+    "from": {
+        "system": "wallabag",
+        "instance_url": "https://your-wallabag-instance.example.com",
+        "client_id": "YOUR_CLIENT_ID",
+        "client_secret": "YOUR_CLIENT_SECRET",
+        "username": "your_username",
+        "password": "your_password"
+    },
+    "to": {
+        "mode": "local"
+    }
+}
+```
+
+--------
+
 ### Dropbox full config incl. optional keys
 
 ```json
 {
     "from": {
-        "system": "pocket"
+        "system": "instapaper",
+        "consumer_key": "YOUR_CONSUMER_KEY",
+        "consumer_secret": "YOUR_CONSUMER_SECRET",
+        "username": "your@email.com",
+        "password": "your_password"
     },
     "to": {
         "mode": "remote",

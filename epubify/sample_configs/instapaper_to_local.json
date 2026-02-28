@@ -1,0 +1,12 @@
+{
+    "from": {
+        "system": "instapaper",
+        "consumer_key": "YOUR_INSTAPAPER_CONSUMER_KEY",
+        "consumer_secret": "YOUR_INSTAPAPER_CONSUMER_SECRET",
+        "username": "your@email.com",
+        "password": "your_password"
+    },
+    "to": {
+        "mode": "local"
+    }
+}

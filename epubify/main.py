@@ -6,7 +6,8 @@ from sys import argv, exit
 from epubify.utils.ascii_art import SHOW_ASCII, books, error404, llama_small
 
 from .epubify import Epubify
-from .systems.pocket import Pocket
+from .systems.instapaper import Instapaper
+from .systems.wallabag import Wallabag
 from .utils.utils import end_time, process_failed_book, read_json, start_time
 
 TXT_FILE_PREFIX = os.path.join("epubify", "txt_files")
@@ -49,7 +50,7 @@ def input_prompt():
         )
         mode = input()
 
-        print(">> Enter system ('dropbox' and 'pocket' are currently supported): push ENTER to skip.. ")
+        print(">> Enter system ('dropbox' is currently supported for remote saving): push ENTER to skip.. ")
         system = input()
 
         config_settings = {
@@ -187,15 +188,36 @@ def run(**config):
 
 def get_system_config(config, src_system):
     if src_system == "pocket":
-        EPUBIFY_KEY = "92033-7e774220ee6e0a96bc04ed2d"
-        REDIRECT_URL = "http://worldofinspiration.net/epubify.html"
-        access_code = None
-        # TODO save access code in json file and read it from there
+        raise SystemExit(
+            ">> ERROR: The Pocket integration is no longer supported because Mozilla shut down the Pocket service.\n"
+            ">> Please use 'instapaper', 'wallabag', 'url', or 'txt' as your source system instead.\n"
+            ">> See epubify/sample_configs/ for examples."
+        )
 
-        pocket_client = Pocket(EPUBIFY_KEY, REDIRECT_URL, access_code)
-        articles = pocket_client.get_article_list()
+    elif src_system == "instapaper":
+        src_config = config["from"]
+        client = Instapaper(
+            consumer_key=src_config["consumer_key"],
+            consumer_secret=src_config["consumer_secret"],
+            username=src_config["username"],
+            password=src_config["password"],
+        )
+        articles = client.get_article_list()
         from_file = False
-        process = config.get(config["from"].get("preprocess", True), True)
+        process = src_config.get("preprocess", True)
+
+    elif src_system == "wallabag":
+        src_config = config["from"]
+        client = Wallabag(
+            instance_url=src_config["instance_url"],
+            client_id=src_config["client_id"],
+            client_secret=src_config["client_secret"],
+            username=src_config["username"],
+            password=src_config["password"],
+        )
+        articles = client.get_article_list()
+        from_file = False
+        process = src_config.get("preprocess", True)
 
     elif src_system == "url" and config["articles"]:
         articles = config["articles"]
@@ -209,7 +231,8 @@ def get_system_config(config, src_system):
     else:
         raise KeyError(
             "You are either missing the 'articles' key in your config "
-            "or have entered unsupported source system, other than 'url', 'txt', or 'pocket'"
+            "or have entered unsupported source system. "
+            "Supported systems: 'instapaper', 'wallabag', 'url', 'txt'"
         )
 
     return articles, from_file, process
@@ -220,7 +243,6 @@ def entry_point():
     # TODO: Loop over multiple files
     # https://realpython.com/pyinstaller-python/#preparing-your-project
 
-    # TODO: Once reading from pocket is finished, reconsider this argument parser. May be not required anymore
     settings = run_cli()
 
     start_time()
