@@ -4,7 +4,7 @@ All configs will have 2 main top-level keys with mandatory sub-keys as follows:
 ```json
 {
     "from": {
-        "system": "pocket|txt|url"
+        "system": "txt|url"
     },
     "to": {
         "mode": "local|remote",
@@ -17,7 +17,7 @@ If there are multiple articles the user would like to convert, a key, called `ar
 ```json
 {
     "from": {
-        "system": "pocket|txt|url"
+        "system": "txt|url"
     },
     "to": {
         "mode": "local|remote",
@@ -33,13 +33,13 @@ Following, we have the system to system specific keys.
 
 __MANDATORY KEYS__: every dot means one level deeper
 
-- `from`.`system` - always required in order for Epubify to process the data
+- `from`.`system` - always required in order for Epubify to process the data. Supported values: `url`, `txt`.
 - `to`.`mode` - this is a mandatory key in order for the application to decide how to do the processing of the book.
 This is also because if you have dropbox synced locally on your computer, you may still say local and have the application
 saved to a path that leads to your local dropbox synced folder where your eBook reader is syncing from.
 For example I have the following path: `/home/{user_id}/dropbox/apps/Dropbox PocketBook/articles/` location.
 In this case, my mode will be set to "local" and `to`.`system` will be completely skipped from the config.
-See `pocket_to_local.json` config.
+See `urls_to_local.json` config.
 
 __OPTIONAL KEYS__: every dot means one level deeper
 - `to`.`filePath` can be added if you wish to save the epub files to a location,
@@ -82,7 +82,7 @@ Click "Create app":
 ```json
 {
     "from": {
-        "system": "pocket"
+        "system": "url"
     },
     "to": {
         "mode": "remote",
@@ -90,6 +90,13 @@ Click "Create app":
         "system": "dropbox",
         "saveMode": "overwrite"
     },
-    "credsFileName": "my_keys.json"
+    "credsFileName": "my_keys.json",
+    "articles": [
+        {
+            "url": "https://example.com/my-article",
+            "title": "My Article",
+            "author": "Author Name"
+        }
+    ]
 }
 ```
