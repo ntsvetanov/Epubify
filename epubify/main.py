@@ -6,6 +6,8 @@ from sys import argv, exit
 from epubify.utils.ascii_art import SHOW_ASCII, books, error404, llama_small
 
 from .epubify import Epubify
+from .systems.instapaper import Instapaper
+from .systems.wallabag import Wallabag
 from .utils.utils import end_time, process_failed_book, read_json, start_time
 
 TXT_FILE_PREFIX = os.path.join("epubify", "txt_files")
@@ -188,9 +190,34 @@ def get_system_config(config, src_system):
     if src_system == "pocket":
         raise SystemExit(
             ">> ERROR: The Pocket integration is no longer supported because Mozilla shut down the Pocket service.\n"
-            ">> Please use 'url' or 'txt' as your source system instead.\n"
-            ">> See epubify/sample_configs/urls_to_local.json for an example."
+            ">> Please use 'instapaper', 'wallabag', 'url', or 'txt' as your source system instead.\n"
+            ">> See epubify/sample_configs/ for examples."
         )
+
+    elif src_system == "instapaper":
+        src_config = config["from"]
+        client = Instapaper(
+            consumer_key=src_config["consumer_key"],
+            consumer_secret=src_config["consumer_secret"],
+            username=src_config["username"],
+            password=src_config["password"],
+        )
+        articles = client.get_article_list()
+        from_file = False
+        process = src_config.get("preprocess", True)
+
+    elif src_system == "wallabag":
+        src_config = config["from"]
+        client = Wallabag(
+            instance_url=src_config["instance_url"],
+            client_id=src_config["client_id"],
+            client_secret=src_config["client_secret"],
+            username=src_config["username"],
+            password=src_config["password"],
+        )
+        articles = client.get_article_list()
+        from_file = False
+        process = src_config.get("preprocess", True)
 
     elif src_system == "url" and config["articles"]:
         articles = config["articles"]
@@ -204,7 +231,8 @@ def get_system_config(config, src_system):
     else:
         raise KeyError(
             "You are either missing the 'articles' key in your config "
-            "or have entered unsupported source system, other than 'url' or 'txt'"
+            "or have entered unsupported source system. "
+            "Supported systems: 'instapaper', 'wallabag', 'url', 'txt'"
         )
 
     return articles, from_file, process

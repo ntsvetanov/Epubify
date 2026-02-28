@@ -1,0 +1,13 @@
+{
+    "from": {
+        "system": "wallabag",
+        "instance_url": "https://your-wallabag-instance.example.com",
+        "client_id": "YOUR_CLIENT_ID",
+        "client_secret": "YOUR_CLIENT_SECRET",
+        "username": "your_username",
+        "password": "your_password"
+    },
+    "to": {
+        "mode": "local"
+    }
+}
